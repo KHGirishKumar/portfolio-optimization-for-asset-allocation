@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepRL Portfolio Optimizer | Quantitative Asset Allocation Engine</title>
+  <meta name="description" content="Institutional-grade continuous reinforcement learning and modern portfolio theory asset allocation engine. Compare Deep RL agents against Markowitz MPT, Equal Weight, and Risk Parity.">
+  
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow layers -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="top-nav" id="topNav">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ALPHA<span class="brand-highlight">RL</span></span>
+          <span class="brand-tag">PORTFOLIO OPTIMIZATION &amp; ASSET ALLOCATION</span>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <div class="preset-group">
+          <span class="preset-label">Market Regime Presets:</span>
+          <button class="preset-btn active" id="presetTech" onclick="applyPreset('tech')">Tech Growth</button>
+          <button class="preset-btn" id="presetMacro" onclick="applyPreset('macro')">Macro Multi-Asset</button>
+          <button class="preset-btn" id="presetStress" onclick="applyPreset('stress')">Crisis Shock</button>
+          <button class="preset-btn" id="presetCrypto" onclick="applyPreset('crypto')">Crypto &amp; Growth</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="engine-status" id="engineStatusBadge">
+          <span class="status-dot pulsing"></span>
+          <span class="status-label">RL Engine Active</span>
+        </div>
+        <button class="icon-btn" id="mathModalBtn" title="View Mathematical Formulation" onclick="toggleMathModal(true)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Math Docs</span>
+        </button>
+        <button class="icon-btn primary" id="exportBtn" onclick="exportData('json')">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Body -->
+    <main class="dashboard-grid">
+      
+      <!-- Top Row: KPI Metric Cards -->
+      <section class="kpi-row" id="kpiRow">
+        <!-- Sharpe Ratio -->
+        <div class="kpi-card glow-cyan" id="kpiSharpeCard">
+          <div class="kpi-header">
+            <span class="kpi-title">Sharpe Ratio (Annualized)</span>
+            <span class="kpi-badge positive" id="kpiSharpeDelta">+0.05 vs MPT</span>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-val" id="kpiSharpe">0.56</div>
+            <div class="kpi-sub">Excess return per unit of volatility ($R_f = 3\%$)</div>
+          </div>
+          <div class="kpi-mini-bar">
+            <div class="mini-bar-fill" id="kpiSharpeBar" style="width: 72%;"></div>
+          </div>
+        </div>
+
+        <!-- Cumulative Return -->
+        <div class="kpi-card glow-green" id="kpiReturnCard">
+          <div class="kpi-header">
+            <span class="kpi-title">Total Cumulative Return</span>
+            <span class="kpi-badge positive" id="kpiCagrBadge">+20.46% CAGR</span>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-val highlight-green" id="kpiTotalReturn">+70.84%</div>
+            <div class="kpi-sub">Portfolio Value: <span id="kpiFinalVal" class="mono-val">$17,084</span> (Start: $10k)</div>
+          </div>
+          <div class="kpi-mini-bar">
+            <div class="mini-bar-fill green" id="kpiReturnBar" style="width: 85%;"></div>
+          </div>
+        </div>
+
+        <!-- Alpha vs Benchmark -->
+        <div class="kpi-card glow-purple" id="kpiAlphaCard">
+          <div class="kpi-header">
+            <span class="kpi-title">Jensen's Alpha (&alpha;)</span>
+            <span class="kpi-badge neutral" id="kpiBetaBadge">&beta; = 1.08</span>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-val highlight-purple" id="kpiAlpha">+6.58%</div>
+            <div class="kpi-sub">Excess risk-adjusted return over equal-weight</div>
+          </div>
+          <div class="kpi-mini-bar">
+            <div class="mini-bar-fill purple" id="kpiAlphaBar" style="width: 64%;"></div>
+          </div>
+        </div>
+
+        <!-- Max Drawdown -->
+        <div class="kpi-card glow-coral" id="kpiDrawdownCard">
+          <div class="kpi-header">
+            <span class="kpi-title">Maximum Drawdown</span>
+            <span class="kpi-badge warning" id="kpiCalmarBadge">Calmar: 0.32</span>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-val highlight-coral" id="kpiMaxDrawdown">-62.99%</div>
+            <div class="kpi-sub">Peak-to-trough worst decline period</div>
+          </div>
+          <div class="kpi-mini-bar">
+            <div class="mini-bar-fill coral" id="kpiDrawdownBar" style="width: 48%;"></div>
+          </div>
+        </div>
+
+        <!-- Downside Risk (CVaR 95%) -->
+        <div class="kpi-card glow-amber" id="kpiRiskCard">
+          <div class="kpi-header">
+            <span class="kpi-title">CVaR 95% (Expected Shortfall)</span>
+            <span class="kpi-badge neutral" id="kpiVolBadge">Vol: 51.29%</span>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-val highlight-amber" id="kpiCvar">-6.85%</div>
+            <div class="kpi-sub">Average loss in the worst 5% of daily outcomes</div>
+          </div>
+          <div class="kpi-mini-bar">
+            <div class="mini-bar-fill amber" id="kpiRiskBar" style="width: 55%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle Section: Main Chart Viewport + Sidebar Control Panel -->
+      <section class="main-content-layout">
+        
+        <!-- Left: Interactive Charts Container -->
+        <div class="chart-panel card">
+          <!-- Chart Header & Tabs -->
+          <div class="panel-header">
+            <div class="tab-list" role="tablist">
+              <button class="tab-btn active" id="tabGrowth" onclick="switchChartTab('growth')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                  <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+                <span>Cumulative Growth</span>
+              </button>
+              <button class="tab-btn" id="tabAllocation" onclick="switchChartTab('allocation')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                  <line x1="7" y1="2" x2="7" y2="22"></line>
+                  <line x1="17" y1="2" x2="17" y2="22"></line>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                </svg>
+                <span>RL Asset Weights</span>
+              </button>
+              <button class="tab-btn" id="tabDrawdown" onclick="switchChartTab('drawdown')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                  <polyline points="17 18 23 18 23 12"></polyline>
+                </svg>
+                <span>Drawdown Underwater</span>
+              </button>
+              <button class="tab-btn" id="tabFrontier" onclick="switchChartTab('frontier')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M8 12s1.5-2 4-2 4 2 4 2"></path>
+                  <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                  <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                </svg>
+                <span>Efficient Frontier</span>
+              </button>
+              <button class="tab-btn" id="tabTraining" onclick="switchChartTab('training')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
+                </svg>
+                <span>RL Convergence</span>
+              </button>
+            </div>
+
+            <!-- Series Visibility Toggles -->
+            <div class="series-toggles" id="seriesToggles">
+              <label class="toggle-pill rl active" id="toggleRL">
+                <input type="checkbox" checked onchange="toggleSeries('RL_Agent')">
+                <span class="dot"></span> RL Agent
+              </label>
+              <label class="toggle-pill mpt active" id="toggleMPT">
+                <input type="checkbox" checked onchange="toggleSeries('Markowitz_MPT')">
+                <span class="dot"></span> Markowitz MPT
+              </label>
+              <label class="toggle-pill eq active" id="toggleEQ">
+                <input type="checkbox" checked onchange="toggleSeries('Equal_Weight')">
+                <span class="dot"></span> 1/N Equal Weight
+              </label>
+              <label class="toggle-pill rp active" id="toggleRP">
+                <input type="checkbox" checked onchange="toggleSeries('Risk_Parity')">
+                <span class="dot"></span> Risk Parity
+              </label>
+            </div>
+          </div>
+
+          <!-- Chart Canvas Area -->
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="primaryChart"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+            <div class="watermark">ALPHA-RL QUANT ENGINE</div>
+          </div>
+
+          <!-- Dynamic Chart Legend / Insight bar -->
+          <div class="chart-footer" id="chartFooter">
+            <div class="chart-legend-items" id="chartLegendItems">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="chart-hint">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>Hover canvas for multi-strategy crosshair analysis &amp; weight breakdown</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Control Panel & Hyperparameters -->
+        <aside class="control-panel card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Hyperparameters &amp; Setup</span>
+            </h3>
+            <span class="badge-tag">Simplex &Delta;<sup>N</sup></span>
+          </div>
+
+          <form id="configForm" onsubmit="event.preventDefault(); triggerSimulation();">
+            <!-- Objective Function Selector -->
+            <div class="form-group">
+              <label for="rewardTypeSelect">RL Reward Formulation</label>
+              <select id="rewardTypeSelect" class="form-select">
+                <option value="differential_sharpe" selected>Differential Sharpe Ratio (Moody &amp; Saffell)</option>
+                <option value="sortino">Sortino Ratio (Downside Deviation Penalized)</option>
+                <option value="log_return">Log Utility Return ln(V_t / V_{t-1}) (Kelly Criterion)</option>
+                <option value="risk_adjusted">Mean-Variance Risk Averse (r - &lambda;&sigma;&sup2; - fees)</option>
+              </select>
+              <span class="field-desc">Shapes policy gradient updates to penalize risk &amp; turnover</span>
+            </div>
+
+            <!-- Asset Universe Multi-Select -->
+            <div class="form-group">
+              <label>Asset Universe (Cash + Risky Assets)</label>
+              <div class="asset-chips-grid" id="assetChipsGrid">
+                <label class="asset-chip active"><input type="checkbox" value="AAPL" checked> AAPL</label>
+                <label class="asset-chip active"><input type="checkbox" value="MSFT" checked> MSFT</label>
+                <label class="asset-chip active"><input type="checkbox" value="NVDA" checked> NVDA</label>
+                <label class="asset-chip active"><input type="checkbox" value="GLD" checked> GLD (Gold)</label>
+                <label class="asset-chip active"><input type="checkbox" value="BTC" checked> BTC (Crypto)</label>
+                <label class="asset-chip"><input type="checkbox" value="TLT"> TLT (Bonds)</label>
+                <label class="asset-chip"><input type="checkbox" value="AMZN"> AMZN</label>
+                <label class="asset-chip"><input type="checkbox" value="TSLA"> TSLA</label>
+              </div>
+            </div>
+
+            <!-- Transaction Costs Slider -->
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="tcSlider">Transaction Costs &amp; Slippage</label>
+                <span class="slider-val mono-val" id="tcVal">15.0 bps</span>
+              </div>
+              <input type="range" id="tcSlider" min="0" max="60" step="2.5" value="15" oninput="updateSliderVal('tc', this.value, ' bps')">
+              <div class="slider-ticks"><span>0 bps (Zero fee)</span><span>30 bps</span><span>60 bps (High drag)</span></div>
+            </div>
+
+            <!-- Lookback Window -->
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="lookbackSlider">Lookback Feature Window</label>
+                <span class="slider-val mono-val" id="lookbackVal">30 Days</span>
+              </div>
+              <input type="range" id="lookbackSlider" min="10" max="60" step="5" value="30" oninput="updateSliderVal('lookback', this.value, ' Days')">
+              <div class="slider-ticks"><span>10 Days</span><span>30 Days</span><span>60 Days</span></div>
+            </div>
+
+            <!-- Training Episodes -->
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="episodesSlider">RL Training Episodes</label>
+                <span class="slider-val mono-val" id="episodesVal">25 Epochs</span>
+              </div>
+              <input type="range" id="episodesSlider" min="10" max="60" step="5" value="25" oninput="updateSliderVal('episodes', this.value, ' Epochs')">
+              <div class="slider-ticks"><span>10</span><span>25 (Balanced)</span><span>60 (Deep)</span></div>
+            </div>
+
+            <!-- Risk-Free Rate -->
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="rfSlider">Risk-Free Benchmark Rate (R_f)</label>
+                <span class="slider-val mono-val" id="rfVal">3.0%</span>
+              </div>
+              <input type="range" id="rfSlider" min="0" max="7" step="0.5" value="3" oninput="updateSliderVal('rf', this.value, '%')">
+            </div>
+
+            <!-- Action Button -->
+            <button type="submit" class="submit-btn" id="runSimulationBtn">
+              <span class="btn-spinner" id="btnSpinner"></span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" id="playIcon">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="btnLabel">Retrain &amp; Optimize Portfolio</span>
+            </button>
+          </form>
+
+          <!-- System Specs Card -->
+          <div class="specs-box">
+            <div class="spec-row">
+              <span class="spec-label">Policy Architecture:</span>
+              <span class="spec-val">Actor-Critic / GAE (&lambda;=0.95)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">Action Space:</span>
+              <span class="spec-val">Continuous Simplex (&sum;w=1, w&ge;0)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">Rebalancing:</span>
+              <span class="spec-val">Continuous Daily with Drift</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">Optimizer:</span>
+              <span class="spec-val">Adam (&beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.999)</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Bottom Section: Quantitative Performance Matrix & Asset Correlation -->
+      <section class="bottom-section">
+        <!-- Performance Matrix Table -->
+        <div class="table-card card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="3" y1="15" x2="21" y2="15"></line>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+                <line x1="15" y1="3" x2="15" y2="21"></line>
+              </svg>
+              <span>Institutional Quantitative Performance Matrix</span>
+            </h3>
+            <span class="badge-tag">Full Out-Of-Sample Backtest</span>
+          </div>
+          <div class="table-responsive">
+            <table class="quant-table" id="quantTable">
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Total Return</th>
+                  <th>CAGR</th>
+                  <th>Annual Volatility</th>
+                  <th>Sharpe Ratio</th>
+                  <th>Sortino Ratio</th>
+                  <th>Max Drawdown</th>
+                  <th>Calmar Ratio</th>
+                  <th>CVaR (95%)</th>
+                  <th>Avg Daily Turnover</th>
+                  <th>Beta (&beta;)</th>
+                  <th>Alpha (&alpha;)</th>
+                </tr>
+              </thead>
+              <tbody id="quantTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Asset Allocation Current Snapshot & Correlation Matrix -->
+        <div class="side-breakdown card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+              </svg>
+              <span>Current Target Allocation</span>
+            </h3>
+          </div>
+          <div class="allocation-donut-wrap">
+            <canvas id="donutChart" width="220" height="220"></canvas>
+            <div class="donut-center" id="donutCenter">
+              <span class="donut-val" id="donutTopVal">--</span>
+              <span class="donut-sub" id="donutTopLabel">Dominant Asset</span>
+            </div>
+          </div>
+          <div class="donut-legend" id="donutLegend">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mathematical Formulation Modal -->
+    <div class="modal-backdrop" id="mathModal" onclick="if(event.target===this) toggleMathModal(false)">
+      <div class="modal-content card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <h2>Reinforcement Learning for Portfolio Allocation: Mathematical Framework</h2>
+          </div>
+          <button class="close-btn" onclick="toggleMathModal(false)">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="math-section">
+            <h3>1. Markov Decision Process (MDP) Definition</h3>
+            <p>Portfolio management is modeled as a discrete-time continuous state-action MDP $(S, A, P, R, \gamma)$:</p>
+            <ul>
+              <li><strong>State Space $s_t \in \mathcal{S}$:</strong> History window of $W$ steps &times; $N$ assets featuring price returns $P_t / P_{t-1}$, rolling volatility $\sigma_{15d}$, momentum indicators (RSI), moving average divergence, concatenated with the previous portfolio allocation vector $w_{t-1}$.</li>
+              <li><strong>Action Space $a_t \in \mathcal{A}$:</strong> Target portfolio weights $w_t = [w_{t,0}, w_{t,1}, \dots, w_{t,N}]$ restricted to the standard simplex $\Delta^N$:
+                <div class="math-block">
+                  $$\sum_{i=0}^{N} w_{t,i} = 1.0, \quad w_{t,i} \ge 0 \quad (\text{where } w_{t,0} \text{ represents Cash})$$
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="math-section">
+            <h3>2. Wealth Dynamics &amp; Transaction Cost Formulation</h3>
+            <p>Between period $t-1$ and $t$, asset prices move by relative return vector $y_t = [1 + R_f, \frac{p_{t,1}}{p_{t-1,1}}, \dots, \frac{p_{t,N}}{p_{t-1,N}}]$. Portfolio weights drift naturally before rebalancing:</p>
+            <div class="math-block">
+              $$w'_{t-1, i} = \frac{w_{t-1, i} \cdot y_{t, i}}{\sum_{j=0}^N w_{t-1, j} \cdot y_{t, j}}$$
+            </div>
+            <p>When the agent issues a new rebalancing allocation $w_t$, proportional transaction fee $c$ is levied on portfolio turnover:</p>
+            <div class="math-block">
+              $$\text{Turnover}_t = \sum_{i=0}^N |w_{t, i} - w'_{t-1, i}|, \qquad V_t = V_{t-1} \cdot (w_t \cdot y_t) \cdot (1 - c \cdot \text{Turnover}_t)$$
+            </div>
+          </div>
+
+          <div class="math-section">
+            <h3>3. Differential Sharpe Ratio (Moody &amp; Saffell)</h3>
+            <p>Instead of standard episodic rewards, the agent optimizes the running online recursive gradient of the Sharpe ratio:</p>
+            <div class="math-block">
+              $$D_t = \frac{B_{t-1} \Delta A_t - \frac{1}{2} A_{t-1} \Delta B_t}{(B_{t-1} - A_{t-1}^2)^{3/2}}$$
+            </div>
+            <p>where $A_t = A_{t-1} + \eta (R_t - A_{t-1})$ and $B_t = B_{t-1} + \eta (R_t^2 - B_{t-1})$ are exponential moving averages of return and squared return.</p>
+          </div>
+
+          <div class="math-section">
+            <h3>4. Actor-Critic Policy Gradient Optimization</h3>
+            <p>The policy network parameters $\theta$ and value network $\phi$ are updated using Generalized Advantage Estimation (GAE):</p>
+            <div class="math-block">
+              $$\delta_t^V = R_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad \hat{A}_t^{\text{GAE}} = \sum_{l=0}^\infty (\gamma \lambda)^l \delta_{t+l}^V$$
+            </div>
+            <p>Policy gradients are computed as $\nabla_\theta \mathcal{J}(\theta) = \mathbb{E}_t \left[ \nabla_\theta \ln \pi_\theta(a_t | s_t) \hat{A}_t \right]$ using Adam optimization with momentum decay.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
